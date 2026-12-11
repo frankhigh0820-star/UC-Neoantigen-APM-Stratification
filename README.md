@@ -35,3 +35,14 @@ install.packages(c(
 # Bioconductor package:
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 BiocManager::install("maftools")
+## Public Data Sources
+
+Raw datasets are publicly available and are not redistributed in this repository:
+1. **TCGA-BLCA**: WXS mutations, STAR-TPM RNA-seq, clinical annotations, and OS from [UCSC Xena](https://xenabrowser.net/); neoantigen counts (`numberOfBindingExpressedPMHC`) and CIBERSORT fractions from Thorsson et al. (*Immunity*, 2018).
+2. **CancerSCEM**: BLCA-031 (`GSE135337`) and BLCA-115 scRNA-seq matrices from [CancerSCEM](https://ngdc.cncb.ac.cn/cancerscem/).
+3. **TESLA**: `NIHMS1634895-supplement-4` (`master-bindings-selected`) from Wells et al. (*Cell*, 2020).
+4. **IMvigor210**: `cds.RData` from the `IMvigor210CoreBiologies` R package (Mariathasan et al., *Nature*, 2018).
+
+## License
+
+This project is licensed under the MIT License.
