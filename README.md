@@ -1,48 +1,54 @@
-# Joint Stratification by Neoantigen Burden and a Bulk Transcriptomic Antigen-Presentation Signature in Urothelial Carcinoma
+# Joint Stratification by Neoantigen/Mutational Burden and a Bulk Antigen-Presentation Signature in Urothelial Carcinoma
 
-This repository contains the reproducible R analysis and plotting scripts accompanying the manuscript:
+Reproducible R analysis and figure-generation code accompanying the manuscript:
 
-> **Joint Stratification by Neoantigen Burden and a Bulk Transcriptomic Antigen-Presentation Signature Is Associated with Survival after PD-L1 Blockade in Urothelial Carcinoma**
+> **Joint stratification by neoantigen or mutational burden and a bulk antigen-presentation signature is associated with survival after PD-1/PD-L1 blockade in urothelial carcinoma**
+> Longlong Fan†, Hang Guo†, Weiguo Chen*
 
-## Overview
+---
 
-We evaluated four-group stratification by cohort-median neoantigen burden and a 7-gene bulk transcriptomic MHC class I antigen processing and presentation machinery (APM) signature (*HLA-A*, *HLA-B*, *HLA-C*, *B2M*, *TAP1*, *TAP2*, and *TAPBP*) across:
-- **TCGA-BLCA** (*n* = 398 primary tumors; *n* = 396 complete clinical covariates; *n* = 394 with WXS mutation calls)
-- **IMvigor210** anti-PD-L1 metastatic urothelial carcinoma trial (*n* = 245 with OS; *n* = 216 response-evaluable; *n* = 192 complete multivariable covariates)
-- **CancerSCEM scRNA-seq** (5 BLCA biopsies from BLCA-031 and BLCA-115; 29,674 cells)
-- **TESLA pan-cancer peptide benchmark** (*n* = 608 peptides across 6 patients)
+## Study Overview
 
-## Repository Structure
+This repository provides end-to-end R scripts evaluating four-group stratification by neoantigen/tumor mutational burden (TMB) and a 7-gene bulk MHC class I antigen processing and presentation machinery (APM) signature (`HLA-A`, `HLA-B`, `HLA-C`, `B2M`, `TAP1`, `TAP2`, `TAPBP`) across four publicly available urothelial carcinoma datasets:
 
-| Script | Description |
-| :--- | :--- |
-| `BLCA_Reproducible_Pipeline.R` | Core data preprocessing, 7-gene bulk APM calculation, TCGA-BLCA & IMvigor210 stratification, survival analysis, and single-cell *W*<sub>sc</sub> profiling. |
-| `BLCA_Revision_Diagnostics.R` | Multivariable Cox modeling, Schoenfeld residual testing (`cox.zph`), TME expression proxy adjustment, and sensitivity diagnostics. |
-| `TESLA_GroupCV_Analysis_v2.R` | Patient-grouped 5-fold out-of-fold cross-validation (XGBoost, logistic regression, affinity-only baseline), paired DeLong tests, multi-seed sensitivity, and SHAP attribution. |
-| `BLCA_Final_Revision_Checks.R` | Missing-data diagnostics, TCGA clinical/stage/TME-proxy Cox models, Fig 1B BH-adjusted tests, and TESLA fold composition (Table S4). |
-| `BLCA_Submission_Figures_and_RMST.R` | 18-month RMST analyses (Table S6), 1,000-iteration bootstrap C-index (Table 4), Table 3 baseline summary, primary-site-adjusted Cox sensitivity models (Table S5), and synchronized 300 DPI publication figures (`Figure_1` to `Figure_5`). |
+| Cohort | Expression Scale & Cohort Medians | Sample Size | Analytical Role |
+| :--- | :--- | :--- | :--- |
+| **TCGA-BLCA** | UCSC Xena STAR-TPM (native `log2(TPM + 1)`, range 0.00–13.68); median expressed neoantigens = 183.5 pMHCs (*n*=394 WXS) | *n* = 398 OS (*n* = 396 complete clinical; *n* = 394 WXS) | Checkpoint-naive baseline immune & survival control |
+| **IMvigor210** | `log2(CPM + 1)`; median neoantigen burden = 0.9216 neoantigens/Mb; median bulk APM = 8.4183 | *n* = 245 OS (*n* = 216 ORR; *n* = 192 complete covariates; *n* = 103 excluded) | Anti-PD-L1 trial evaluation, RMST, MICE, IPW, post hoc 6-mo piecewise Cox, E2E bootstrap |
+| **GSE176307** | Salmon `log2(TPM + 1)`; median TMB = 5.30 mut/Mb; median bulk APM = 8.27 | *n* = 88 unique OS (*n* = 87 ORR/PFS; replicate `BACI165` averaged) | Independent multi-agent ICB evaluation, parsimonious/Firth/ridge Cox, RMST, E2E bootstrap |
+| **CancerSCEM scRNA-seq** | Pseudo-bulk malignant vs. TME CPM (`W_sc`) | 5 biopsies (29,674 annotated cells) | External per-sample cellular-origin profiling of all 7 APM genes |
 
-## Software Environment
+---
 
-All analyses were conducted in **R (version 4.6.2)**. Required packages:
+## Repository Scripts (Zero Hardcoded Paths)
+
+All revision scripts read the project directory from `Sys.getenv("UC_APM_DIR", unset = getwd())`:
+
+1. `Master_Revision_Supplement_and_Figures.R` — Deduplicated GSE176307 analyses (reverse-KM follow-up, 12/18-mo RMST, covariate-adjusted 18-mo RMST via Andersen–Klein pseudo-observations with HC1 SE, parsimonious/Firth `coxphf`/ridge Cox, end-to-end 1,000-iteration bootstrap refitting medians and Z-scaling inside each resample with paired ΔC-index 95% CIs), single-cell 7-APM per-sample `W_sc` heatmap, and 600 DPI title-free figure export (`Fig3`, `Fig4`).
+2. `Run_IMvigor210_Revision_Only.R` — Zero-install IMvigor210 loader reading `cds.RData` directly without legacy `DESeq` dependency; produces included (*n*=245) vs. excluded (*n*=103) selection-bias comparisons, reverse-KM follow-up, 12/18/22-mo unadjusted RMST, covariate-adjusted 18-mo RMST, and 6-month piecewise Cox models.
+3. `Run_IMvigor210_Part2_Fig2_MICE_Boot.R` — Exports 600 DPI title-free `Fig2`, runs MICE multiple imputation (`mice` *m*=20), and runs end-to-end 1,000-iteration bootstrap refitting medians and Z-scaling inside each resample with ΔC-index 95% CIs.
+4. `Run_Final_IUN_Audit_Patch.R` — Outputs exact IMvigor210 cohort medians/IQRs, post hoc 6-month piecewise death counts, multivariable piecewise `cox.zph`, formal `Group × Period` interaction tests, stabilized inverse probability of inclusion weighting (IPW) Cox models for the 103 excluded patients, MICE `maxit=20` convergence checks (`polyreg`, zero logged warnings), and UCSC Xena TCGA-BLCA native `log2(TPM+1)` scale verification.
+5. `BLCA_Reproducible_Pipeline.R` — TCGA-BLCA discovery preprocessing, CIBERSORT CD8+ comparison, somatic mutation oncoplot (`Supplementary Fig. S1`), and baseline Cox/KM modeling (`Fig1`).
+6. `sessionInfo.txt` — Exact R (`R 4.6.2`) and package version lock file.
+
+---
+
+## Quick Start
 
 ```r
-install.packages(c(
-  "tidyverse", "data.table", "survival", "survminer",
-  "ggrepel", "xgboost", "SHAPforxgboost", "pROC",
-  "cowplot", "magick", "readxl", "ggpubr"
-))
-# Bioconductor package:
-if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install("maftools")
-## Public Data Sources
+install.packages(c("tidyverse", "data.table", "survival", "survminer",
+                   "cowplot", "magick", "mice", "coxphf"))
 
-Raw datasets are publicly available and are not redistributed in this repository:
-1. **TCGA-BLCA**: WXS mutations, STAR-TPM RNA-seq, clinical annotations, and OS from [UCSC Xena](https://xenabrowser.net/); neoantigen counts (`numberOfBindingExpressedPMHC`) and CIBERSORT fractions from Thorsson et al. (*Immunity*, 2018).
-2. **CancerSCEM**: BLCA-031 (`GSE135337`) and BLCA-115 scRNA-seq matrices from [CancerSCEM](https://ngdc.cncb.ac.cn/cancerscem/).
-3. **TESLA**: `NIHMS1634895-supplement-4` (`master-bindings-selected`) from Wells et al. (*Cell*, 2020).
-4. **IMvigor210**: `cds.RData` from the `IMvigor210CoreBiologies` R package (Mariathasan et al., *Nature*, 2018).
+Sys.setenv(UC_APM_DIR = "/path/to/your/data_folder")
 
-## License
+source("Master_Revision_Supplement_and_Figures.R")
+source("Run_IMvigor210_Revision_Only.R")
+source("Run_IMvigor210_Part2_Fig2_MICE_Boot.R")
+source("Run_Final_IUN_Audit_Patch.R")
+```
 
-This project is licensed under the MIT License.
+---
+
+## Archival Release
+
+Create a GitHub Release tag (e.g., `v2.1-submission`) synchronized with the submitted manuscript and connect to Zenodo to mint a permanent DOI.
