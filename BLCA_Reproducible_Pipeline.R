@@ -202,7 +202,7 @@ dev.off()
 # ==============================================================================
 cat("\n>>> Running Module 2: 5-Patient Single-Cell Weighting (CancerSCEM)...\n")
 
-sc_dir <- "project_dir <- Sys.getenv("UC_APM_DIR", unset = getwd()) setwd(project_dir)bladder cancer/scRNA_BLCA"
+sc_dir <- file.path(project_dir, "scRNA_BLCA")
 mat_files <- list.files(sc_dir, pattern = "counts\\.matrix\\.tsv\\.gz$", full.names = TRUE)
 cat("Detected scRNA-seq matrices:", length(mat_files), "\n")
 
