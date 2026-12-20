@@ -1,14 +1,15 @@
 # ==============================================================================
 # Title: Multi-Omics Bladder Cancer Immunotherapy Stratification Pipeline
 # Description: Clean, reproducible R pipeline generating Figures 1-5 and tables.
-# Environment: R (>= 4.2), Windows (D:/bladder cancer)
+# Environment: R (>= 4.2), Windows (project_dir <- Sys.getenv("UC_APM_DIR", unset = getwd()) setwd(project_dir)bladder cancer)
 # Tip: Press Ctrl + Shift + O in RStudio to view the navigable section outline.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
 # 0. Global Setup & Package Loading
 # ------------------------------------------------------------------------------
-setwd("D:/bladder cancer")
+project_dir <- Sys.getenv("UC_APM_DIR", unset = getwd())
+setwd(project_dir)
 
 suppressPackageStartupMessages({
   library(tidyverse)
@@ -203,7 +204,7 @@ dev.off()
 # ==============================================================================
 cat("\n>>> Running Module 2: 5-Patient Single-Cell Weighting (CancerSCEM)...\n")
 
-sc_dir <- "D:/bladder cancer/scRNA_BLCA"
+sc_dir <- "project_dir <- Sys.getenv("UC_APM_DIR", unset = getwd()) setwd(project_dir)bladder cancer/scRNA_BLCA"
 mat_files <- list.files(sc_dir, pattern = "counts\\.matrix\\.tsv\\.gz$", full.names = TRUE)
 cat("Detected scRNA-seq matrices:", length(mat_files), "\n")
 
