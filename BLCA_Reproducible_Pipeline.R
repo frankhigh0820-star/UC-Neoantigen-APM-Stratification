@@ -19,8 +19,7 @@ suppressPackageStartupMessages({
   library(survival)
   library(survminer)
   library(ggrepel)
-  library(xgboost)
-  library(SHAPforxgboost)
+
   library(cowplot)
   library(magick)
 })
@@ -364,51 +363,7 @@ ggsave("Fig3_Combined_Upgraded.png", fig3_combined, width = 14.5, height = 6.5, 
 
 
 # ==============================================================================
-# MODULE 3: TESLA Pan-Cancer XGBoost & SHAP Modeling (Fig 4B & Fig 4 Combined)
-# ==============================================================================
-# NOTE: Ensure TESLA feature matrix `X` and binary label vector `y` (as well as
-# `Fig4A_ROC_Comparison.png`) are loaded in your environment before running.
-if (exists("X") && exists("y")) {
-  cat("\n>>> Running Module 3: TESLA XGBoost & SHAP Analysis...\n")
-
-  dfull <- xgb.DMatrix(data = X, label = y)
-  full_model <- xgb.train(
-    params = list(
-      objective = "binary:logistic",
-      max_depth = 3,
-      eta = 0.05
-    ),
-    data = dfull,
-    nrounds = 80,
-    verbose = 0
-  )
-
-  shap_long <- shap.prep(xgb_model = full_model, X_train = X)
-
-  p4b <- shap.plot.summary(shap_long) +
-    ggtitle("SHAP Feature Importance for Neoantigen Immunogenicity") +
-    theme(plot.title = element_text(size = 13, face = "bold", hjust = 0.5))
-
-  ggsave("Fig4B_SHAP_Summary.png", p4b, width = 8, height = 5.5, dpi = 300)
-
-  if (file.exists("Fig4A_ROC_Comparison.png")) {
-    p4a <- ggdraw() + draw_image("Fig4A_ROC_Comparison.png")
-    p4b_img <- ggdraw() + draw_image("Fig4B_SHAP_Summary.png")
-
-    fig4_combined <- plot_grid(
-      p4a, p4b_img,
-      ncol = 2,
-      labels = c("A", "B"),
-      label_size = 18,
-      label_fontface = "bold",
-      rel_widths = c(1, 1.25)
-    )
-    ggsave("Fig4_Combined.png", fig4_combined, width = 14, height = 5.8, dpi = 300, bg = "white")
-  }
-} else {
-  cat("\n>>> Skipping Module 3 execution: `X` and `y` not found in workspace.\n")
-}
-
+#
 
 # ==============================================================================
 # MODULE 4: IMvigor210 Anti-PD-L1 Clinical Validation (Fig 5A, Fig 5B, Fig 5 Combined)
@@ -425,6 +380,7 @@ imv_counts <- cds@assayData$counts
 imv_genes  <- cds@featureData@data
 imv_pheno  <- cds@phenoData@data
 
+                        
 # Normalize counts to log2(CPM + 1)
 lib_size   <- colSums(imv_counts)
 imv_logcpm <- log2(sweep(imv_counts, 2, lib_size, "/") * 1e6 + 1)
