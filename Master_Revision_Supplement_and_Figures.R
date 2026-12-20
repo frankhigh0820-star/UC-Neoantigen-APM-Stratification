@@ -493,7 +493,7 @@ tryCatch({
         tb <- table(imv_all$Included, imv_all[[v]], useNA = "ifany")
         tb_noNA <- table(imv_all$Included, imv_all[[v]])
         pv <- tryCatch(fisher.test(tb_noNA, workspace = 2e8)$p.value,
-                       error = function(e) fisher.test(tb_noNA, simulate.p.value = TRUE, B = 20000)$p.value)
+                       error = function(e) { set.seed(2026); fisher.test(tb_noNA, simulate.p.value = TRUE, B = 20000)$p.value })
         cat(sprintf("\n  Variable: %s (Fisher P excluding NA = %.4g)\n", v, pv))
         print(tb)
       }
@@ -586,7 +586,7 @@ tryCatch({
         mi_dat <- imv %>%
           mutate(NelsAal = nelsonaalen(imv, OS_mo, OS_ev)) %>%
           select(OS_mo, OS_ev, NelsAal, Group, ECOG, Sex, MetSite, Platinum, IC_Level, Pheno)
-        imp <- suppressWarnings(mice(mi_dat, m = 20, maxit = 10, seed = 2026, printFlag = FALSE))
+        imp <- suppressWarnings(mice(mi_dat, m = 20, maxit = 20, seed = 2026, printFlag = FALSE))
         mi_fits <- with(imp, coxph(Surv(OS_mo, OS_ev) ~ Group + ECOG + Sex + MetSite + Platinum + IC_Level + Pheno))
         mi_pool <- summary(pool(mi_fits), conf.int = TRUE, exponentiate = TRUE)
         print(as.data.frame(mi_pool %>% select(term, estimate, `2.5 %`, `97.5 %`, p.value) %>%
